@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="navy_primary">#0F233D</color>
+    <color name="navy_dark">#0B1420</color>
+    <color name="emerald_primary">#059669</color>
+    <color name="emerald_light">#10B981</color>
+    <color name="white">#FFFFFF</color>
+</resources>
