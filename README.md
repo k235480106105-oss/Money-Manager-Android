@@ -142,6 +142,6 @@ File APK đầu ra nằm tại `android/app/build/outputs/apk/debug/app-debug.ap
 
 ## 8. Thông tin tác giả
 
-- **Họ và tên:** [ĐIỀN HỌ TÊN]
-- **MSSV:** [ĐIỀN MSSV]
-- **Lớp:** 59KMT
+- **Họ và tên:** Vũ Tuấn Đạt
+- **MSSV:** K235480106105
+- **Lớp:** 59KTP.K01
