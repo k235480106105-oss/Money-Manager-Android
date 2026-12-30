@@ -1,3 +1,4 @@
+
 package com.moneymanager.app.ui.navigation
 
 import androidx.compose.foundation.layout.padding
@@ -40,14 +41,37 @@ import com.moneymanager.app.ui.screens.TransactionsScreen
 import com.moneymanager.app.ui.theme.EmeraldPrimary
 import com.moneymanager.app.ui.viewmodel.MainUiState
 
-sealed class NavTab(val route: String, val label: String, val icon: ImageVector) {
-    data object Overview : NavTab("overview", "Tổng quan", Icons.Rounded.Home)
-    data object Transactions : NavTab("transactions", "Giao dịch", Icons.AutoMirrored.Rounded.ReceiptLong)
-    data object Statistics : NavTab("statistics", "Thống kê", Icons.Rounded.PieChart)
-    data object Profile : NavTab("profile", "Cá nhân", Icons.Rounded.Person)
+sealed class NavTab(
+    val route: String,
+    val label: String,
+    val icon: ImageVector
+) {
+    object Overview : NavTab(
+        "overview", "Tổng quan", Icons.Rounded.Home
+    )
+
+    object Transactions : NavTab(
+        "transactions", "Giao dịch", Icons.AutoMirrored.Rounded.ReceiptLong
+    )
+
+    object Statistics : NavTab(
+        "statistics", "Thống kê", Icons.Rounded.PieChart
+    )
+
+    object Profile : NavTab(
+        "profile", "Cá nhân", Icons.Rounded.Person
+    )
 
     companion object {
-        val items = listOf(Overview, Transactions, Statistics, Profile)
+        // Tạo danh sách mới khi truy cập, tránh lưu danh sách
+        // có thể gặp vấn đề trong quá trình khởi tạo đối tượng.
+        val items: List<NavTab>
+            get() = listOf(
+                Overview,
+                Transactions,
+                Statistics,
+                Profile
+            )
     }
 }
 
@@ -69,11 +93,18 @@ fun MoneyManagerApp(
     onDeleteAllData: () -> Unit
 ) {
     val navController = rememberNavController()
-    val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = backStackEntry?.destination?.route ?: NavTab.Overview.route
 
-    var showFormSheet by remember { mutableStateOf(false) }
-    var editingTransaction by remember { mutableStateOf<TransactionEntity?>(null) }
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+        ?: NavTab.Overview.route
+
+    var showFormSheet by remember {
+        mutableStateOf(false)
+    }
+
+    var editingTransaction by remember {
+        mutableStateOf<TransactionEntity?>(null)
+    }
 
     val openNewForm = {
         editingTransaction = null
@@ -87,8 +118,12 @@ fun MoneyManagerApp(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+
         floatingActionButton = {
-            if (currentRoute == NavTab.Overview.route || currentRoute == NavTab.Transactions.route) {
+            if (
+                currentRoute == NavTab.Overview.route ||
+                currentRoute == NavTab.Transactions.route
+            ) {
                 FloatingActionButton(
                     onClick = openNewForm,
                     containerColor = EmeraldPrimary,
@@ -101,25 +136,41 @@ fun MoneyManagerApp(
                 }
             }
         },
+
         bottomBar = {
             NavigationBar(
                 containerColor = MaterialTheme.colorScheme.surface
             ) {
                 NavTab.items.forEach { tab ->
                     val selected = currentRoute == tab.route
+
                     NavigationBarItem(
                         selected = selected,
+
                         onClick = {
                             navController.navigate(tab.route) {
-                                popUpTo(navController.graph.findStartDestination().id) {
+                                popUpTo(
+                                    navController.graph.findStartDestination().id
+                                ) {
                                     saveState = true
                                 }
+
                                 launchSingleTop = true
                                 restoreState = true
                             }
                         },
-                        icon = { Icon(imageVector = tab.icon, contentDescription = tab.label) },
-                        label = { Text(text = tab.label) },
+
+                        icon = {
+                            Icon(
+                                imageVector = tab.icon,
+                                contentDescription = tab.label
+                            )
+                        },
+
+                        label = {
+                            Text(text = tab.label)
+                        },
+
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = MaterialTheme.colorScheme.primary,
                             selectedTextColor = MaterialTheme.colorScheme.primary,
@@ -130,11 +181,13 @@ fun MoneyManagerApp(
             }
         }
     ) { innerPadding ->
+
         NavHost(
             navController = navController,
             startDestination = NavTab.Overview.route,
             modifier = Modifier.padding(innerPadding)
         ) {
+
             composable(NavTab.Overview.route) {
                 OverviewScreen(
                     uiState = uiState,
@@ -142,15 +195,19 @@ fun MoneyManagerApp(
                     onEditTransaction = openEditForm,
                     onSeeAllTransactions = {
                         navController.navigate(NavTab.Transactions.route) {
-                            popUpTo(navController.graph.findStartDestination().id) {
+                            popUpTo(
+                                navController.graph.findStartDestination().id
+                            ) {
                                 saveState = true
                             }
+
                             launchSingleTop = true
                             restoreState = true
                         }
                     }
                 )
             }
+
             composable(NavTab.Transactions.route) {
                 TransactionsScreen(
                     uiState = uiState,
@@ -162,12 +219,14 @@ fun MoneyManagerApp(
                     onAddClick = openNewForm
                 )
             }
+
             composable(NavTab.Statistics.route) {
                 StatisticsScreen(
                     uiState = uiState,
                     onSelectMonth = onSelectMonth
                 )
             }
+
             composable(NavTab.Profile.route) {
                 ProfileScreen(
                     uiState = uiState,
@@ -185,20 +244,47 @@ fun MoneyManagerApp(
     if (showFormSheet) {
         TransactionFormSheet(
             editingTransaction = editingTransaction,
+
             onDismiss = {
                 showFormSheet = false
                 editingTransaction = null
             },
-            onSave = { amount, title, type, category, paymentMethod, timestamp ->
+
+            onSave = {
+                    amount,
+                    title,
+                    type,
+                    category,
+                    paymentMethod,
+                    timestamp ->
+
                 val current = editingTransaction
+
                 if (current == null) {
-                    onAddTransaction(amount, title, type, category, paymentMethod, timestamp)
+                    onAddTransaction(
+                        amount,
+                        title,
+                        type,
+                        category,
+                        paymentMethod,
+                        timestamp
+                    )
                 } else {
-                    onUpdateTransaction(current, amount, title, type, category, paymentMethod, timestamp)
+                    onUpdateTransaction(
+                        current,
+                        amount,
+                        title,
+                        type,
+                        category,
+                        paymentMethod,
+                        timestamp
+                    )
                 }
+
                 showFormSheet = false
                 editingTransaction = null
             },
+
             onDelete = if (editingTransaction != null) {
                 { tx ->
                     onDeleteTransaction(tx)
